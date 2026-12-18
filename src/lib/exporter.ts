@@ -43,6 +43,16 @@ function buildStandardMarkdown(bookmarks: Bookmark[]): string {
       const metrics = `♥ ${b.metrics.likes.toLocaleString()} · ↻ ${b.metrics.retweets.toLocaleString()} · 🔖 ${b.metrics.bookmarks.toLocaleString()}`;
       const tags = b.tags.length > 0 ? b.tags.map((t) => `\`#${t}\``).join(' ') : '_none_';
       const noteBlock = b.note.trim() ? `\n**Personal Note:** ${b.note.trim()}\n` : '';
+      const quoteBlock = b.quotedTweet
+        ? `\n> **Quoted ${b.quotedTweet.authorName} (${b.quotedTweet.authorHandle}):**\n${b.quotedTweet.text
+            .split('\n')
+            .map((line) => `> > ${line}`)
+            .join('\n')}\n`
+        : '';
+      const linksBlock =
+        b.externalLinks && b.externalLinks.length > 0
+          ? `Links: ${b.externalLinks.join(' · ')}  \n`
+          : '';
       return [
         `## ${idx + 1}. ${b.authorName} (${b.authorHandle})`,
         `Folder: \`${b.folder}\` · Date: ${dateStr} · ${metrics}`,
@@ -51,8 +61,9 @@ function buildStandardMarkdown(bookmarks: Bookmark[]): string {
           .split('\n')
           .map((line) => `> ${line}`)
           .join('\n'),
+        quoteBlock,
         noteBlock,
-        `Tags: ${tags}  `,
+        `${linksBlock}Tags: ${tags}  `,
         `Original Post: ${b.url}`,
         '',
         '---',
@@ -102,6 +113,9 @@ function buildObsidianVaultPack(bookmarks: Bookmark[]): string {
       const noteCallout = b.note.trim()
         ? `\n> [!note] Personal Note\n> ${b.note.trim().replace(/\n/g, '\n> ')}\n`
         : '';
+      const quoteCallout = b.quotedTweet
+        ? `\n> [!abstract] Quoted ${b.quotedTweet.authorHandle}\n> ${b.quotedTweet.text.replace(/\n/g, '\n> ')}\n`
+        : '';
 
       return [
         `### ${authorLink} (${b.authorHandle}) · ${dateStr}`,
@@ -112,6 +126,7 @@ function buildObsidianVaultPack(bookmarks: Bookmark[]): string {
         '',
         `> [!quote] ${b.authorHandle}`,
         calloutBody,
+        quoteCallout,
         noteCallout,
         '---',
         '',
@@ -238,4 +253,79 @@ export function exportBookmarksToFile(
     truncatedByFreeTier,
     filename,
   };
+}
+
+/**
+ * Import & validate a previously exported X-Vault JSON backup file
+ */
+export function parseImportedBackupJson(rawText: string): {
+  ok: boolean;
+  bookmarks: Bookmark[];
+  error?: string;
+} {
+  try {
+    const parsed = JSON.parse(rawText) as { bookmarks?: unknown } | unknown[];
+    const list = Array.isArray(parsed)
+      ? parsed
+      : Array.isArray(parsed?.bookmarks)
+        ? parsed.bookmarks
+        : null;
+
+    if (!list) {
+      return {
+        ok: false,
+        bookmarks: [],
+        error: 'Invalid backup JSON: expected a bookmarks array.',
+      };
+    }
+
+    const valid: Bookmark[] = [];
+    for (const item of list) {
+      if (!item || typeof item !== 'object') continue;
+      const b = item as Partial<Bookmark>;
+      if (!b.id || !b.text || !b.url) continue;
+      valid.push({
+        id: String(b.id),
+        authorName: String(b.authorName || 'Unknown'),
+        authorHandle: String(b.authorHandle || '@unknown'),
+        authorAvatar: b.authorAvatar ? String(b.authorAvatar) : undefined,
+        text: String(b.text),
+        createdAt: String(b.createdAt || new Date().toISOString()),
+        bookmarkedAt: String(b.bookmarkedAt || new Date().toISOString()),
+        url: String(b.url),
+        metrics: {
+          replies: Number(b.metrics?.replies || 0),
+          retweets: Number(b.metrics?.retweets || 0),
+          likes: Number(b.metrics?.likes || 0),
+          bookmarks: Number(b.metrics?.bookmarks || 0),
+        },
+        mediaUrls: Array.isArray(b.mediaUrls) ? b.mediaUrls.map(String) : [],
+        hasVideo: Boolean(b.hasVideo),
+        externalLinks: Array.isArray(b.externalLinks)
+          ? b.externalLinks.map(String)
+          : undefined,
+        quotedTweet: b.quotedTweet,
+        folder: b.folder || 'uncategorized',
+        tags: Array.isArray(b.tags) ? b.tags.map(String) : [],
+        note: String(b.note || ''),
+        source: b.source || 'chrome-sync',
+      });
+    }
+
+    if (valid.length === 0) {
+      return {
+        ok: false,
+        bookmarks: [],
+        error: 'No valid bookmark entries found in JSON file.',
+      };
+    }
+
+    return { ok: true, bookmarks: valid };
+  } catch (err) {
+    return {
+      ok: false,
+      bookmarks: [],
+      error: `Failed to parse JSON: ${err instanceof Error ? err.message : String(err)}`,
+    };
+  }
 }

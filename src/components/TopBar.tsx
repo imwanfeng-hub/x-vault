@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react';
 import {
   ArrowDownWideNarrow,
+  Layers,
   Menu,
   RefreshCw,
   Search,
   Settings,
   Sparkles,
+  Square,
   X,
 } from 'lucide-react';
 import type { ExportFormat, SortOption } from '../types/bookmark';
@@ -17,11 +19,14 @@ interface TopBarProps {
   sortBy: SortOption;
   onSortChange: (sort: SortOption) => void;
   isSyncing: boolean;
+  isAutoSyncing: boolean;
   isExtensionMode: boolean;
   isPro: boolean;
   visibleCount: number;
   selectedCount: number;
   onSync: () => void;
+  onStartAutoSync: () => void;
+  onStopAutoSync: () => void;
   onExport: (format: ExportFormat) => void;
   onOpenAiDigest: () => void;
   onOpenProModal: () => void;
@@ -35,11 +40,14 @@ export function TopBar({
   sortBy,
   onSortChange,
   isSyncing,
+  isAutoSyncing,
   isExtensionMode,
   isPro,
   visibleCount,
   selectedCount,
   onSync,
+  onStartAutoSync,
+  onStopAutoSync,
   onExport,
   onOpenAiDigest,
   onOpenProModal,
@@ -134,28 +142,51 @@ export function TopBar({
           </button>
         </div>
 
-        {/* Sync from X Button */}
+        {/* Quick Sync from X Button */}
         <button
           type="button"
           onClick={onSync}
-          disabled={isSyncing}
+          disabled={isSyncing || isAutoSyncing}
           title={
             isExtensionMode
-              ? 'Scrape visible bookmarks from your open x.com/i/bookmarks tab'
-              : 'Web Demo Mode: simulate scraping new bookmarks from X'
+              ? 'Quick Sync: scrape currently visible bookmarks on x.com/i/bookmarks'
+              : 'Web Demo Mode: simulate quick scraping 2 new bookmarks'
           }
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-indigo-400/30 bg-indigo-500/15 px-2.5 text-xs font-medium text-indigo-200 transition hover:border-indigo-400/50 hover:bg-indigo-500/25 disabled:opacity-60"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/10 bg-[#131317] px-2.5 text-xs font-medium text-zinc-200 transition hover:border-white/20 hover:bg-[#1a1a22] disabled:opacity-50"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-          <span className="hidden sm:inline">
-            {isSyncing
-              ? 'Syncing...'
-              : isExtensionMode
-                ? 'Sync from X'
-                : 'Simulate Sync from X'}
+          <span className="hidden xl:inline">
+            {isSyncing ? 'Syncing...' : 'Quick Sync'}
           </span>
-          <span className="sm:hidden">Sync</span>
         </button>
+
+        {/* Auto-Scroll Full Collector Button */}
+        {isAutoSyncing ? (
+          <button
+            type="button"
+            onClick={onStopAutoSync}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-rose-400/40 bg-rose-500/20 px-2.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/30"
+          >
+            <Square className="h-3 w-3 fill-current" />
+            <span>Stop Sync</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onStartAutoSync}
+            disabled={isSyncing}
+            title={
+              isExtensionMode
+                ? 'Auto-Scroll Collector: smoothly scroll x.com/i/bookmarks & capture up to 500 bookmarks with dedupe'
+                : 'Web Demo Mode: simulate multi-pass Auto-Scroll collection'
+            }
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-indigo-400/35 bg-indigo-500/15 px-2.5 text-xs font-medium text-indigo-200 transition hover:border-indigo-400/55 hover:bg-indigo-500/25 disabled:opacity-50"
+          >
+            <Layers className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Auto-Scroll Sync</span>
+            <span className="sm:hidden">Auto</span>
+          </button>
+        )}
 
         {/* Export Dropdown */}
         <ExportMenu

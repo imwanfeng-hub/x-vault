@@ -4,9 +4,12 @@ import {
   Check,
   Copy,
   ExternalLink,
+  Film,
   Heart,
+  Link2,
   MessageCircle,
   Plus,
+  Quote,
   Repeat2,
   StickyNote,
   Trash2,
@@ -221,6 +224,12 @@ export function BookmarkCard({
                   X LIVE
                 </span>
               )}
+              {bookmark.hasVideo && (
+                <span className="inline-flex items-center gap-0.5 rounded bg-sky-500/15 px-1.5 py-0.5 text-[9px] font-semibold text-sky-300">
+                  <Film className="h-2.5 w-2.5" />
+                  VIDEO
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -253,6 +262,42 @@ export function BookmarkCard({
       <div className="mt-3 whitespace-pre-line text-[13px] leading-relaxed text-zinc-300">
         {renderHighlightedText(bookmark.text, searchQuery)}
       </div>
+
+      {/* Quoted Tweet Block */}
+      {bookmark.quotedTweet && (
+        <div className="mt-3 rounded-lg border border-white/[0.08] bg-white/[0.02] p-3">
+          <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
+            <Quote className="h-3 w-3 text-indigo-400" />
+            <span className="font-semibold text-zinc-200">
+              {bookmark.quotedTweet.authorName}
+            </span>
+            <span className="font-mono text-zinc-500">
+              {bookmark.quotedTweet.authorHandle}
+            </span>
+          </div>
+          <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-zinc-400">
+            {bookmark.quotedTweet.text}
+          </p>
+        </div>
+      )}
+
+      {/* External Links */}
+      {bookmark.externalLinks && bookmark.externalLinks.length > 0 && (
+        <div className="mt-2.5 flex flex-wrap gap-1.5">
+          {bookmark.externalLinks.map((link) => (
+            <a
+              key={link}
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex max-w-full items-center gap-1 rounded-md border border-indigo-400/20 bg-indigo-500/[0.06] px-2 py-0.5 text-[11px] text-indigo-300 hover:bg-indigo-500/15"
+            >
+              <Link2 className="h-3 w-3 shrink-0" />
+              <span className="truncate">{link.replace(/^https?:\/\//, '')}</span>
+            </a>
+          ))}
+        </div>
+      )}
 
       {/* Media Preview */}
       {bookmark.mediaUrls.length > 0 && (

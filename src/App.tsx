@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
   CheckSquare,
   ExternalLink,
   Filter,
   Inbox,
+  Loader2,
   Square,
+  Upload,
   X,
 } from 'lucide-react';
 import { AiDigestModal } from './components/AiDigestModal';
@@ -19,11 +21,14 @@ import {
   openExtensionFullTab,
   openExtensionSidePanel,
   openXBookmarksPage,
+  startAutoScrollSync,
+  stopAutoScrollSync,
   syncBookmarksFromX,
 } from './lib/chromeBridge';
 import {
   exportBookmarksToFile,
   FREE_EXPORT_LIMIT,
+  parseImportedBackupJson,
   PRODUCTION_FREE_EXPORT_LIMIT,
 } from './lib/exporter';
 import {
@@ -43,6 +48,7 @@ import {
 import {
   FOLDER_LIST,
   type AiSettings,
+  type AutoSyncProgress,
   type Bookmark,
   type BookmarkFolder,
   type ExportFormat,
@@ -71,7 +77,9 @@ export default function App() {
 
   // UI / Modals State
   const [isSyncing, setIsSyncing] = useState(false);
+  const [autoSyncProgress, setAutoSyncProgress] = useState<AutoSyncProgress | null>(null);
   const [needsBookmarksTabBanner, setNeedsBookmarksTabBanner] = useState(false);
+  const importInputRef = useRef<HTMLInputElement>(null);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [aiModalOpen, setAiModalOpen] = useState(false);
   const [proModalOpen, setProModalOpen] = useState(false);
@@ -129,9 +137,18 @@ export default function App() {
         }
       };
       chrome.storage.onChanged.addListener(listener);
+
+      const messageListener = (msg: { type?: string; payload?: AutoSyncProgress }) => {
+        if (msg?.type === 'X_VAULT_AUTO_SYNC_PROGRESS' && msg.payload) {
+          setAutoSyncProgress(msg.payload.running ? msg.payload : null);
+        }
+      };
+      chrome.runtime?.onMessage?.addListener(messageListener);
+
       return () => {
         active = false;
         chrome.storage.onChanged.removeListener(listener);
+        chrome.runtime?.onMessage?.removeListener(messageListener);
       };
     }
 
@@ -233,8 +250,8 @@ export default function App() {
       setSyncMeta(result.syncMeta);
       pushToast(
         result.mode === 'chrome-extension'
-          ? 'Synced from X Bookmarks'
-          : 'Simulated Sync Complete',
+          ? 'Quick Sync Complete'
+          : 'Simulated Quick Sync',
         result.message,
         'success'
       );
@@ -244,6 +261,68 @@ export default function App() {
       }
       pushToast('Sync Paused', result.message, 'warning');
     }
+  };
+
+  // Auto-Scroll Collector Handler (v1.0)
+  const handleStartAutoSync = async () => {
+    setNeedsBookmarksTabBanner(false);
+    const maxItems = license.isPro ? 2000 : 200;
+    const result = await startAutoScrollSync(bookmarks, maxItems, (progress) => {
+      setAutoSyncProgress(progress.running ? progress : null);
+    });
+    setAutoSyncProgress(null);
+
+    if (result.ok) {
+      setBookmarks(result.bookmarks);
+      setSyncMeta(result.syncMeta);
+      pushToast('Auto-Scroll Sync Complete', result.message, 'success');
+    } else {
+      if (result.needsBookmarksTab) {
+        setNeedsBookmarksTabBanner(true);
+      }
+      pushToast('Auto-Scroll Paused', result.message, 'warning');
+    }
+  };
+
+  const handleStopAutoSync = async () => {
+    await stopAutoScrollSync();
+    pushToast('Stopping Auto-Scroll', 'Finishing current pass and saving collected items...');
+  };
+
+  const handleImportJsonBackup = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const parsed = parseImportedBackupJson(String(reader.result || ''));
+      if (!parsed.ok) {
+        pushToast('Import Failed', parsed.error || 'Unsupported file format.', 'error');
+        return;
+      }
+
+      let added = 0;
+      updateAndPersistBookmarks((prev) => {
+        const map = new Map(prev.map((b) => [b.id, b]));
+        for (const item of parsed.bookmarks) {
+          if (!map.has(item.id)) {
+            map.set(item.id, item);
+            added += 1;
+          }
+        }
+        return Array.from(map.values()).sort(
+          (a, b) => new Date(b.bookmarkedAt).getTime() - new Date(a.bookmarkedAt).getTime()
+        );
+      });
+
+      pushToast(
+        'Backup Imported',
+        `Loaded ${parsed.bookmarks.length} items (+${added} new merged into your local vault).`,
+        'success'
+      );
+    };
+    reader.readAsText(file);
   };
 
   // Export Handler
@@ -408,11 +487,14 @@ export default function App() {
           sortBy={sortBy}
           onSortChange={setSortBy}
           isSyncing={isSyncing}
+          isAutoSyncing={Boolean(autoSyncProgress?.running)}
           isExtensionMode={isExtensionMode}
           isPro={license.isPro}
           visibleCount={filteredBookmarks.length}
           selectedCount={selectedIds.size}
           onSync={handleSync}
+          onStartAutoSync={handleStartAutoSync}
+          onStopAutoSync={handleStopAutoSync}
           onExport={handleExport}
           onOpenAiDigest={() => setAiModalOpen(true)}
           onOpenProModal={() => setProModalOpen(true)}
@@ -423,6 +505,33 @@ export default function App() {
         {/* Scrollable Content Feed */}
         <main className="flex-1 overflow-y-auto px-4 py-4 sm:px-6">
           <div className="mx-auto max-w-4xl space-y-4">
+            {/* Live Auto-Scroll Progress Banner */}
+            {autoSyncProgress?.running && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-400/40 bg-indigo-500/10 px-4 py-3 text-xs text-indigo-100">
+                <div className="flex items-center gap-2.5">
+                  <Loader2 className="h-4 w-4 animate-spin text-indigo-400" />
+                  <div>
+                    <div className="font-semibold">
+                      Auto-Scroll Collector Running · Scanned {autoSyncProgress.scannedCount} (+
+                      {autoSyncProgress.addedCount} new)
+                    </div>
+                    <div className="text-[11px] text-indigo-300/80">
+                      {autoSyncProgress.statusText} · Saved incrementally to local storage (limit{' '}
+                      {autoSyncProgress.maxItems})
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleStopAutoSync}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-400"
+                >
+                  <Square className="h-3 w-3 fill-current" />
+                  Stop
+                </button>
+              </div>
+            )}
+
             {/* Helper Banner when Extension needs x.com/i/bookmarks open */}
             {needsBookmarksTabBanner && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
@@ -479,33 +588,52 @@ export default function App() {
                 )}
               </div>
 
-              {/* Selection Toggle */}
-              {filteredBookmarks.length > 0 && (
-                <div className="flex items-center gap-2">
-                  {selectedIds.size > 0 && (
-                    <span className="text-[11px] font-medium text-indigo-300">
-                      {selectedIds.size} selected for Export / AI
-                    </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleToggleSelectAllVisible}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:bg-white/[0.07]"
-                  >
-                    {allVisibleSelected ? (
-                      <>
-                        <CheckSquare className="h-3.5 w-3.5 text-indigo-400" />
-                        Clear Selection
-                      </>
-                    ) : (
-                      <>
-                        <Square className="h-3.5 w-3.5 text-zinc-500" />
-                        Select Visible
-                      </>
+              {/* Selection & Backup Import */}
+              <div className="flex items-center gap-2">
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  onChange={handleImportJsonBackup}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => importInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:bg-white/[0.07]"
+                  title="Import previously exported X-Vault JSON backup"
+                >
+                  <Upload className="h-3 w-3 text-zinc-400" />
+                  Import JSON
+                </button>
+
+                {filteredBookmarks.length > 0 && (
+                  <>
+                    {selectedIds.size > 0 && (
+                      <span className="text-[11px] font-medium text-indigo-300">
+                        {selectedIds.size} selected for Export / AI
+                      </span>
                     )}
-                  </button>
-                </div>
-              )}
+                    <button
+                      type="button"
+                      onClick={handleToggleSelectAllVisible}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:bg-white/[0.07]"
+                    >
+                      {allVisibleSelected ? (
+                        <>
+                          <CheckSquare className="h-3.5 w-3.5 text-indigo-400" />
+                          Clear Selection
+                        </>
+                      ) : (
+                        <>
+                          <Square className="h-3.5 w-3.5 text-zinc-500" />
+                          Select Visible
+                        </>
+                      )}
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
 
             {/* Bookmarks List */}

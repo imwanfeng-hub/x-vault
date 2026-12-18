@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>X-Vault — Local-First X/Twitter Bookmarks Exporter & Knowledge Base</title>
+    <meta
+      name="description"
+      content="Turn your X (Twitter) bookmarks graveyard into a searchable local knowledge base. Auto-scroll sync, export to Obsidian, Notion CSV, Markdown & JSON. $15 one-time Pro."
+    />
+    <style>
+      :root {
+        --bg: #09090b;
+        --card: #131318;
+        --border: rgba(255, 255, 255, 0.09);
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --accent: #6366f1;
+        --accent-2: #8b5cf6;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: radial-gradient(circle at top center, rgba(99,102,241,0.16), transparent 45%), var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+        line-height: 1.6;
+      }
+      a { color: inherit; text-decoration: none; }
+      .wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 80px; }
+      header {
+        display: flex; align-items: center; justify-content: space-between;
+        border-bottom: 1px solid var(--border); padding-bottom: 18px;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+      .badge {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+        background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.35); color: #c7d2fe;
+      }
+      .hero { text-align: center; padding: 68px 0 48px; }
+      h1 {
+        font-size: clamp(32px, 5vw, 52px); line-height: 1.1; letter-spacing: -0.03em;
+        margin: 18px auto 18px; max-width: 780px;
+      }
+      .sub { color: var(--muted); font-size: 18px; max-width: 640px; margin: 0 auto 32px; }
+      .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        padding: 12px 22px; border-radius: 10px; font-weight: 700; font-size: 14px;
+        transition: transform 120ms ease, opacity 120ms ease;
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .btn-primary {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff;
+        box-shadow: 0 10px 30px rgba(99,102,241,0.35);
+      }
+      .btn-ghost {
+        background: var(--card); border: 1px solid var(--border); color: var(--text);
+      }
+      .grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px; margin-top: 40px;
+      }
+      .card {
+        background: var(--card); border: 1px solid var(--border);
+        border-radius: 14px; padding: 22px;
+      }
+      .card h3 { margin: 0 0 8px; font-size: 16px; }
+      .card p { margin: 0; font-size: 14px; color: var(--muted); }
+      .pricing {
+        margin-top: 56px; background: linear-gradient(180deg, rgba(99,102,241,0.12), rgba(19,19,24,0.9));
+        border: 1px solid rgba(99,102,241,0.35); border-radius: 18px; padding: 34px;
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
+      }
+      .price-num { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; }
+      .price-note { color: var(--muted); font-size: 14px; }
+      footer {
+        margin-top: 72px; padding-top: 24px; border-top: 1px solid var(--border);
+        display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+        font-size: 13px; color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">X-Vault</div>
+        <nav style="display:flex; gap:18px; font-size:13px; color:var(--muted);">
+          <a href="#features">Features</a>
+          <a href="#pricing">Pricing</a>
+          <a href="./privacy.html">Privacy Policy</a>
+        </nav>
+      </header>
+
+      <section class="hero">
+        <span class="badge">100% Local-First · Zero Cloud Tracking · Chrome & Edge</span>
+        <h1>Stop letting your X bookmarks die in a graveyard.</h1>
+        <p class="sub">
+          Auto-scroll sync your X (Twitter) bookmarks locally, search every tweet and note in milliseconds,
+          and export clean Markdown, Obsidian Vault Packs, Notion CSV, or JSON in one click.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#pricing">Add to Chrome (Free)</a>
+          <a class="btn btn-ghost" href="#pricing">Add to Microsoft Edge</a>
+        </div>
+      </section>
+
+      <section id="features" class="grid">
+        <div class="card">
+          <h3>Auto-Scroll Full Collector</h3>
+          <p>Smoothly scrolls X's virtualized bookmarks timeline, expands "Show more" long tweets, captures quoted tweets & images, and saves incrementally with zero duplicates.</p>
+        </div>
+        <div class="card">
+          <h3>Instant Local Knowledge Base</h3>
+          <p>Search across tweet content, @handles, custom tags, and personal notes instantly. Everything stays inside your browser's local storage.</p>
+        </div>
+        <div class="card">
+          <h3>Obsidian, Notion & Markdown Export</h3>
+          <p>Export YAML-frontmatter Obsidian packs, UTF-8 Notion-ready CSV tables, clean Markdown digests, or full JSON backups you can restore anytime.</p>
+        </div>
+        <div class="card">
+          <h3>BYOK AI Weekly Digest</h3>
+          <p>Bring your own OpenAI, DeepSeek, or OpenRouter API key to auto-tag bookmarks and generate weekly digests — zero recurring AI subscription markups.</p>
+        </div>
+      </section>
+
+      <section id="pricing" class="pricing">
+        <div>
+          <span class="badge">No Subscription Fatigue</span>
+          <h2 style="margin: 12px 0 6px; font-size: 26px;">Pay once. Own your bookmarks forever.</h2>
+          <p class="price-note" style="margin:0;">
+            Free tier includes local search, auto-sync & starter exports. Upgrade once for unlimited Obsidian/Notion exports, 2,000+ auto-scroll batching & BYOK AI Digest.
+          </p>
+        </div>
+        <div style="text-align:right;">
+          <div class="price-num">$15 <span style="font-size:15px; font-weight:500; color:var(--muted);">one-time</span></div>
+          <a class="btn btn-primary" style="margin-top:10px;" href="mailto:support@xvault.tools?subject=X-Vault%20Pro">Get Pro License</a>
+        </div>
+      </section>
+
+      <footer>
+        <div>© 2026 X-Vault. Independent browser extension; not affiliated with X Corp.</div>
+        <div style="display:flex; gap:16px;">
+          <a href="./privacy.html">Privacy Policy</a>
+          <a href="mailto:support@xvault.tools">Contact Support</a>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

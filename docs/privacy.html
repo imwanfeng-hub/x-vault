@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacy Policy — X-Vault Browser Extension</title>
+    <style>
+      body {
+        margin: 0;
+        background: #09090b;
+        color: #e4e4e7;
+        font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+        line-height: 1.7;
+      }
+      main { max-width: 760px; margin: 0 auto; padding: 48px 20px 80px; }
+      h1 { font-size: 32px; letter-spacing: -0.02em; margin-bottom: 6px; }
+      h2 { font-size: 19px; margin-top: 32px; color: #c7d2fe; }
+      p, li { color: #a1a1aa; font-size: 15px; }
+      a { color: #818cf8; }
+      .box {
+        background: #131318; border: 1px solid rgba(255,255,255,0.09);
+        border-radius: 12px; padding: 16px 20px; margin: 20px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p><a href="./index.html">← Back to X-Vault</a></p>
+      <h1>Privacy Policy</h1>
+      <p><strong>Effective Date:</strong> December 18, 2026 · <strong>Applies to:</strong> X-Vault Chrome &amp; Microsoft Edge Extension</p>
+
+      <div class="box">
+        <strong>TL;DR — 100% Local-First Architecture:</strong> X-Vault does not operate any remote database, does not track your browsing history, and never collects, transmits, or sells your X (Twitter) bookmarks, notes, or credentials.
+      </div>
+
+      <h2>1. Data Collected and Stored</h2>
+      <p>When you explicitly click <em>Quick Sync</em> or <em>Auto-Scroll Sync</em> while viewing your own <code>x.com/i/bookmarks</code> page, X-Vault reads the visible bookmark entries rendered in your browser DOM and stores them exclusively inside your browser's local storage (<code>chrome.storage.local</code>).</p>
+      <ul>
+        <li><strong>Bookmarks, tags, folders, and personal notes</strong> remain strictly on your device.</li>
+        <li><strong>No analytics or telemetry SDKs</strong> are bundled in the extension.</li>
+        <li><strong>No X account passwords or session cookies</strong> are ever read, stored, or transmitted by X-Vault.</li>
+      </ul>
+
+      <h2>2. Bring Your Own Key (BYOK) AI Digest</h2>
+      <p>The optional AI Digest feature allows you to supply your own API key (such as OpenAI, DeepSeek, or OpenRouter). Your API key is stored locally in your browser. Only when you explicitly trigger an AI Digest will selected bookmark text be sent directly from your browser to the API endpoint you configured. X-Vault never proxies or logs these requests.</p>
+
+      <h2>3. License Activation (Optional Pro Upgrade)</h2>
+      <p>If you purchase an optional one-time Pro license key through our payment merchant of record (Creem), the extension sends only the license key string to the license verification endpoint to confirm validity. No bookmark content is ever included.</p>
+
+      <h2>4. Browser Permissions Explained</h2>
+      <ul>
+        <li><code>storage</code>: Saves your indexed bookmarks, custom tags, notes, and local settings on your device.</li>
+        <li><code>activeTab</code>: Detects when you trigger sync from your open X Bookmarks tab.</li>
+        <li><code>sidePanel</code>: Lets you open the X-Vault workbench comfortably beside X in Chrome's native side panel.</li>
+        <li><code>host_permissions (x.com / twitter.com)</code>: Strictly limited to reading bookmark cards when you invoke sync on <code>/i/bookmarks</code>.</li>
+      </ul>
+
+      <h2>5. Data Deletion &amp; Portability</h2>
+      <p>You can export all stored data as Markdown, CSV, or JSON at any time, delete individual items, or uninstall the extension to immediately erase all locally stored extension data.</p>
+
+      <h2>6. Contact</h2>
+      <p>Questions about this Privacy Policy? Email us at <a href="mailto:support@xvault.tools">support@xvault.tools</a>.</p>
+    </main>
+  </body>
+</html>

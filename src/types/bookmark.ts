@@ -15,6 +15,13 @@ export interface TweetMetrics {
   bookmarks: number;
 }
 
+export interface QuotedTweet {
+  authorName: string;
+  authorHandle: string;
+  text: string;
+  url?: string;
+}
+
 export interface Bookmark {
   id: string;
   authorName: string;
@@ -26,10 +33,24 @@ export interface Bookmark {
   url: string;
   metrics: TweetMetrics;
   mediaUrls: string[];
+  hasVideo?: boolean;
+  externalLinks?: string[];
+  quotedTweet?: QuotedTweet;
   folder: BookmarkFolder;
   tags: string[];
   note: string;
   source?: 'demo' | 'chrome-sync' | 'simulated-sync';
+}
+
+export interface AutoSyncProgress {
+  running: boolean;
+  mode: 'chrome-extension' | 'web-demo';
+  scannedCount: number;
+  addedCount: number;
+  totalCount: number;
+  scrollCycles: number;
+  maxItems: number;
+  statusText: string;
 }
 
 export type SortOption = 'newest' | 'engagement';
