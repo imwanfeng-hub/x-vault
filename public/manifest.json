@@ -3,7 +3,7 @@
   "name": "X-Vault — Local X Bookmarks Knowledge Base",
   "short_name": "X-Vault",
   "version": "1.0.0",
-  "description": "Local-first X/Twitter bookmark exporter & instant full-text knowledge base. Export to Markdown, Obsidian, Notion CSV & JSON with BYOK AI Digest.",
+  "description": "Export X (Twitter) bookmarks to Obsidian, Notion CSV, Markdown & JSON. Auto-scroll sync & instant local search. 100% private.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
