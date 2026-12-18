@@ -85,4 +85,4 @@ PRICING:
 
 - **Data Usage Certification（数据隐私勾选）**：
   - 勾选 **"I do not collect or transmit any user data"**（所有书签仅留存用户本地浏览器，绝不收集或出售）。
-  - Privacy Policy URL：填写你开启 GitHub Pages 后的 `https://<你的GitHub用户名>.github.io/x-vault/privacy.html`。
+  - Privacy Policy URL：`https://imwanfeng-hub.github.io/x-vault/privacy.html`

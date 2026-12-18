@@ -1,8 +1,7 @@
 import type { Bookmark, ExportFormat } from '../types/bookmark';
 
-// Free-tier cap set to 5 items in this MVP so evaluators can quickly test the Pro paywall.
-// In production Chrome Web Store release, adjust FREE_EXPORT_LIMIT to 25.
-export const FREE_EXPORT_LIMIT = 5;
+// Production Chrome Web Store free-tier export limit.
+export const FREE_EXPORT_LIMIT = 25;
 export const PRODUCTION_FREE_EXPORT_LIMIT = 25;
 
 export interface ExportExecutionResult {

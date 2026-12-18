@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import {
   FREE_EXPORT_LIMIT,
-  PRODUCTION_FREE_EXPORT_LIMIT,
 } from '../lib/exporter';
 import type { ExportFormat } from '../types/bookmark';
 
@@ -86,7 +85,7 @@ export function ExportMenu({
               <p className="text-[10px] text-zinc-500">
                 {isPro
                   ? 'Pro Lifetime active — Unlimited export'
-                  : `Free demo cap: ${FREE_EXPORT_LIMIT} items (Prod: ${PRODUCTION_FREE_EXPORT_LIMIT})`}
+                  : `Free plan cap: ${FREE_EXPORT_LIMIT} items per export`}
               </p>
             </div>
             {isPro ? (

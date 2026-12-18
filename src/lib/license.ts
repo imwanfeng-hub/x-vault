@@ -26,7 +26,7 @@ export const CREEM_CONFIG = {
   priceUsd: 15,
   checkoutUrl:
     import.meta.env.VITE_CREEM_CHECKOUT_URL ||
-    'https://www.creem.io/checkout/prod_x_vault_lifetime_demo',
+    'https://imwanfeng-hub.github.io/x-vault/#pricing',
   // Replace with your Cloudflare Worker proxy or Creem validation endpoint in production
   validateEndpoint:
     import.meta.env.VITE_CREEM_VALIDATE_ENDPOINT ||

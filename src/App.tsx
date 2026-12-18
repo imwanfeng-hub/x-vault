@@ -29,7 +29,6 @@ import {
   exportBookmarksToFile,
   FREE_EXPORT_LIMIT,
   parseImportedBackupJson,
-  PRODUCTION_FREE_EXPORT_LIMIT,
 } from './lib/exporter';
 import {
   DEFAULT_AI_SETTINGS,
@@ -341,7 +340,7 @@ export default function App() {
     if (res.truncatedByFreeTier) {
       pushToast(
         `Exported ${res.exportedCount} of ${res.totalRequested} bookmarks (Free Cap)`,
-        `Demo Free limit is ${FREE_EXPORT_LIMIT} items (Prod: ${PRODUCTION_FREE_EXPORT_LIMIT}). Unlock Pro ($15) for unlimited export.`,
+        `Free plan export limit is ${FREE_EXPORT_LIMIT} items. Unlock Pro ($15) for unlimited export.`,
         'warning'
       );
       setProModalOpen(true);

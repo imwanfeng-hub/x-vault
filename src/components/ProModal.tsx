@@ -16,7 +16,6 @@ import {
 } from '../lib/license';
 import {
   FREE_EXPORT_LIMIT,
-  PRODUCTION_FREE_EXPORT_LIMIT,
 } from '../lib/exporter';
 import type { LicenseState } from '../types/bookmark';
 
@@ -101,7 +100,7 @@ export function ProModal({
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Check className="h-3 w-3 text-zinc-500" />
-                  Export up to {FREE_EXPORT_LIMIT} items (Prod: {PRODUCTION_FREE_EXPORT_LIMIT})
+                  Export up to {FREE_EXPORT_LIMIT} items per batch
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Check className="h-3 w-3 text-zinc-500" />
